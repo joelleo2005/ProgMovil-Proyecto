@@ -546,7 +546,9 @@ class _PetProfileViewState extends State<PetProfileView> {
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const Icon(Icons.mail, color: Color(0xFFEA4335)), // Rojo Google
+                contentPadding: const EdgeInsets.symmetric(horizontal: 17.5),
+                horizontalTitleGap: 13.0,
+                leading: Image.asset('assets/icons/gmail.png', height: 21, width: 21, fit: BoxFit.contain),
                 title: const Text('Gmail', style: TextStyle(fontWeight: FontWeight.w500)),
                 onTap: () => _viewModel.shareViaGmail(context),
               ),
@@ -561,8 +563,9 @@ class _PetProfileViewState extends State<PetProfileView> {
                 onTap: () => _viewModel.shareViaSMS(context),
               ),
               ListTile(
-                // Usamos un ícono de chat verde para simular WhatsApp (Material Icons no tiene el logo oficial)
-                leading: const Icon(Icons.chat_bubble_outline, color: Color(0xFF25D366)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 17.5),
+                horizontalTitleGap: 13.0,
+                leading: Image.asset('assets/icons/whatsapp.png', height: 21, width: 21, fit: BoxFit.contain),
                 title: const Text('WhatsApp', style: TextStyle(fontWeight: FontWeight.w500)),
                 onTap: () => _viewModel.shareViaWhatsApp(context),
               ),

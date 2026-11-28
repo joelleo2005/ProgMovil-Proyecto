@@ -343,7 +343,11 @@ class _AuthScreenState extends State<AuthScreen> {
                               // Botón de Google
                               OutlinedButton.icon(
                                 onPressed: viewModel.isLoading ? null : () => _handleGoogleAuth(viewModel),
-                                icon: const Icon(Icons.g_mobiledata, color: Colors.red, size: 28),
+                                icon: Image.asset(
+                                  'assets/icons/google.png',
+                                  height: 20,
+                                  width: 20,
+                                ),
                                 label: const Text(
                                   'Continuar con Google',
                                   style: TextStyle(color: Colors.black87, fontSize: 15),

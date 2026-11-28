@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
             BottomNavigationBarItem(
               icon: Padding(
                 padding: EdgeInsets.only(bottom: 4.0),
-                child: Icon(Icons.chat_bubble_rounded, size: 28),
+                child: Icon(Icons.person_outline, size: 29),
               ),
               label: 'Perfil',
             ),
