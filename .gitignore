@@ -43,6 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+# Reportes y salidas que Gradle genera al compilar (no se suben)
+/android/build/
 
 # Widget Preview related
 .widget_preview/

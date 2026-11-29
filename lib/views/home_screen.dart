@@ -63,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
             BottomNavigationBarItem(
               icon: Padding(
                 padding: EdgeInsets.only(bottom: 4.0),
-                child: Icon(Icons.search, size: 28),
+                child: Icon(Icons.assignment_outlined, size: 28),
               ),
               label: 'Mis reportes',
             ),
