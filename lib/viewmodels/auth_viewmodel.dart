@@ -60,11 +60,6 @@ class AuthViewModel extends ChangeNotifier {
     });
   }
 
-  // Login con Google mediante Firebase Auth
-  Future<bool> loginWithGoogle() {
-    return _run(_authRepository.signInWithGoogle);
-  }
-
   // Envía el correo de recuperación de contraseña
   Future<bool> sendPasswordReset(String email) {
     return _run(() => _authRepository.sendPasswordReset(email));

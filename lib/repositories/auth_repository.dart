@@ -86,25 +86,6 @@ class AuthRepository {
     return user;
   }
 
-  /// Inicio de sesión con Google (proveedor OAuth de Firebase Auth).
-  /// Requiere habilitar "Google" en la consola y registrar la huella SHA-1.
-  Future<User> signInWithGoogle() async {
-    final provider = GoogleAuthProvider();
-    final cred = kIsWeb
-        ? await _auth.signInWithPopup(provider)
-        : await _auth.signInWithProvider(provider);
-    final user = cred.user!;
-    await _userRepository.createUserIfMissing(
-      UserModel(
-        uid: user.uid,
-        name: user.displayName ?? '',
-        email: user.email ?? '',
-        avatarUrl: user.photoURL ?? UserModel.defaultAvatarUrl,
-      ),
-    );
-    return user;
-  }
-
   Future<void> sendPasswordReset(String email) {
     return _auth.sendPasswordResetEmail(email: email);
   }

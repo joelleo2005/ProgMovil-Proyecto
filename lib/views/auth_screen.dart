@@ -68,16 +68,6 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Future<void> _handleGoogleAuth(AuthViewModel viewModel) async {
-    final success = await viewModel.loginWithGoogle();
-    if (!mounted) return;
-    if (success) {
-      Navigator.pushReplacementNamed(context, '/home');
-    } else {
-      _showError(viewModel.errorMessage);
-    }
-  }
-
   Future<void> _handlePasswordReset(AuthViewModel viewModel) async {
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
@@ -348,41 +338,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               ),
                               const SizedBox(height: 24),
-
-                              // Separador
-                              Row(
-                                children: [
-                                  const Expanded(child: Divider()),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                                    child: Text(
-                                      'o continúa con',
-                                      style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
-                                    ),
-                                  ),
-                                  const Expanded(child: Divider()),
-                                ],
-                              ),
-                              const SizedBox(height: 24),
-
-                              // Botón de Google
-                              OutlinedButton.icon(
-                                onPressed: viewModel.isLoading ? null : () => _handleGoogleAuth(viewModel),
-                                icon: Image.asset(
-                                  'assets/icons/google.png',
-                                  height: 20,
-                                  width: 20,
-                                ),
-                                label: const Text(
-                                  'Continuar con Google',
-                                  style: TextStyle(color: Colors.black87, fontSize: 15),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  side: BorderSide(color: Colors.grey.shade300),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                ),
-                              ),
                             ],
                           ),
                         ),

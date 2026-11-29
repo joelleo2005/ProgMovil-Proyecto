@@ -12,7 +12,7 @@ class ContactHelper {
     if (trimmed.isEmpty) return '';
     final hasPlus = trimmed.startsWith('+');
     final digits = trimmed.replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) return '';
+    if (digits.isEmpty || digits == '123456789') return '';
     return hasPlus ? '+$digits' : digits;
   }
 
@@ -21,7 +21,7 @@ class ContactHelper {
   /// Si tiene 9 dígitos empezando en 9 (formato celular peruano), se le agrega el código 51.
   static String formatForWhatsApp(String rawPhone) {
     String digits = rawPhone.replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) return '';
+    if (digits.isEmpty || digits == '123456789') return '';
     if (digits.length == 9 && digits.startsWith('9')) {
       digits = '51$digits';
     }
