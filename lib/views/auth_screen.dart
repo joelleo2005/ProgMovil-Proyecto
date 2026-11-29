@@ -254,7 +254,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 _buildLabel('Nombre Completo'),
                                 _buildTextFormField(
                                   controller: _nameController,
-                                  hintText: 'María García',
+                                  hintText: '',
                                   validator: (val) =>
                                   (val == null || val.trim().isEmpty) ? 'Ingresa tu nombre' : null,
                                 ),
@@ -378,6 +378,8 @@ class _AuthScreenState extends State<AuthScreen> {
         filled: true,
         fillColor: const Color(0xFFFBF9F8),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        // Deja que el mensaje de error use 2 líneas en vez de cortarse.
+        errorMaxLines: 2,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,

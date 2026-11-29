@@ -45,7 +45,7 @@ class AuthViewModel extends ChangeNotifier {
       return email.contains('@') ? null : 'Correo no válido';
     }
     if (!_emailRegExp.hasMatch(email)) {
-      return 'Escribe un correo válido (ejemplo: nombre@correo.com)';
+      return 'Correo no válido. Ejemplo: nombre@correo.com';
     }
     return null;
   }
