@@ -78,15 +78,6 @@ class UserProfileViewModel extends ChangeNotifier {
   int get rescuedPets => _rescuedPets;
   bool get notificationsEnabled => _notificationsEnabled;
 
-  void toggleNotifications(bool value) {
-    _notificationsEnabled = value;
-    notifyListeners();
-    final uid = _uid;
-    if (uid != null) {
-      _userRepository.updateUser(uid, {'notificationsEnabled': value});
-    }
-  }
-
   void updateProfile({
     required String name,
     required String phone,

@@ -573,19 +573,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
             const Divider(height: 1, indent: 56, endIndent: 16),
             _buildListTile(
-              icon: Icons.notifications_none,
-              title: 'Notificaciones de alerta',
-              trailing: Switch.adaptive(
-                value: _viewModel.notificationsEnabled,
-                activeThumbColor: brandBrown,
-                activeTrackColor: brandBrown.withValues(alpha: 0.5),
-                onChanged: (val) {
-                  _viewModel.toggleNotifications(val);
-                },
-              ),
-            ),
-            const Divider(height: 1, indent: 56, endIndent: 16),
-            _buildListTile(
               icon: Icons.security,
               title: 'Seguridad y contraseña',
               onTap: () => _viewModel.onChangePassword(context),
