@@ -29,18 +29,43 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _handleAuth(AuthViewModel viewModel) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    final email = _emailController.text.trim();
     final success = await viewModel.authenticate(
-      email: _emailController.text.trim(),
+      email: email,
       password: _passwordController.text.trim(),
       name: viewModel.isLogin ? null : _nameController.text.trim(),
     );
 
     if (!mounted) return;
-    if (success) {
+    if (success && viewModel.verificationEmailSent) {
+      // Registro: no se entra a la app hasta confirmar el correo.
+      _showVerificationDialog(email);
+    } else if (success) {
       Navigator.pushReplacementNamed(context, '/home');
     } else {
       _showError(viewModel.errorMessage);
     }
+  }
+
+  /// Aviso que se muestra después de registrarse.
+  void _showVerificationDialog(String email) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Confirma tu correo'),
+        content: Text(
+          'Te enviamos un enlace a $email.\n\n'
+          'Ábrelo para activar tu cuenta y luego inicia sesión. '
+          'Si no lo ves, revisa la carpeta de Spam.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _handleGoogleAuth(AuthViewModel viewModel) async {

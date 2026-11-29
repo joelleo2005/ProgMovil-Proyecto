@@ -14,16 +14,45 @@ class AuthRepository {
   final FirebaseAuth _auth;
   final UserRepository _userRepository;
 
+  /// Las cuentas creadas ANTES de esta fecha son las que ya existían cuando
+  /// se agregó la confirmación por correo: siguen entrando sin confirmar.
+  /// Las cuentas nuevas sí deben confirmar su correo.
+  static final DateTime verificationStartDate = DateTime(2026, 11, 29, 17, 45);
+
+  /// true si la cuenta todavía debe confirmar su correo.
+  bool needsEmailVerification(User user) {
+    if (user.emailVerified) return false;
+    final createdAt = user.metadata.creationTime?.toLocal();
+    if (createdAt != null && createdAt.isBefore(verificationStartDate)) {
+      return false; // cuenta anterior al cambio: se deja pasar
+    }
+    return true;
+  }
+
   User? get currentUser => _auth.currentUser;
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
   /// Inicio de sesión con correo y contraseña.
+  /// Si la cuenta es nueva y aún no confirmó su correo, no la deja entrar.
   Future<User> signIn({required String email, required String password}) async {
     final cred = await _auth.signInWithEmailAndPassword(
       email: email,
       password: password,
     );
     final user = cred.user!;
+
+    if (needsEmailVerification(user)) {
+      // Reenviamos el enlace por si no llegó el primero.
+      try {
+        await _auth.setLanguageCode('es');
+        await user.sendEmailVerification();
+      } catch (_) {
+        // Firebase limita los reenvíos seguidos; igual mostramos el aviso.
+      }
+      await _auth.signOut();
+      throw FirebaseAuthException(code: 'email-not-verified');
+    }
+
     // Por si la cuenta se creó desde la consola y no tiene perfil aún.
     await _userRepository.createUserIfMissing(
       UserModel(uid: user.uid, name: user.displayName ?? '', email: email),
@@ -31,7 +60,11 @@ class AuthRepository {
     return user;
   }
 
-  /// Registro con correo y contraseña + creación del perfil en Firestore.
+  /// Registro con correo y contraseña + creación del perfil en Firestore
+  /// + envío del correo de confirmación.
+  ///
+  /// La sesión se cierra al terminar: el usuario entra recién cuando abre el
+  /// enlace que le llegó. Así se comprueba que el correo existe de verdad.
   Future<User> register({
     required String name,
     required String email,
@@ -46,6 +79,10 @@ class AuthRepository {
     await _userRepository.createUser(
       UserModel(uid: user.uid, name: name, email: email),
     );
+
+    await _auth.setLanguageCode('es'); // el correo llega en español
+    await user.sendEmailVerification();
+    await _auth.signOut();
     return user;
   }
 
@@ -78,6 +115,9 @@ class AuthRepository {
   static String messageFor(Object error) {
     if (error is FirebaseAuthException) {
       switch (error.code) {
+        case 'email-not-verified':
+          return 'Debes confirmar tu correo antes de entrar. '
+              'Te enviamos el enlace (revisa también la carpeta de Spam).';
         case 'invalid-email':
           return 'El correo no es válido.';
         case 'user-disabled':

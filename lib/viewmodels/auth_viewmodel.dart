@@ -11,11 +11,16 @@ class AuthViewModel extends ChangeNotifier {
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _verificationEmailSent = false;
 
   bool get isLogin => _isLogin;
   bool get obscurePassword => _obscurePassword;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  /// true cuando el último registro terminó enviando el correo de
+  /// confirmación (la pantalla muestra el aviso en vez de entrar a la app).
+  bool get verificationEmailSent => _verificationEmailSent;
 
   void toggleAuthMode(bool isLoginMode) {
     if (_isLogin != isLoginMode) {
@@ -32,11 +37,14 @@ class AuthViewModel extends ChangeNotifier {
 
   // Autenticación con Firebase Auth (retorna true si tuvo éxito).
   // Si hay error, queda disponible en [errorMessage].
+  // En el registro no se entra a la app: se envía el correo de confirmación
+  // y se vuelve a la pestaña "Iniciar sesión".
   Future<bool> authenticate({
     required String email,
     required String password,
     String? name,
   }) {
+    _verificationEmailSent = false;
     return _run(() async {
       if (_isLogin) {
         await _authRepository.signIn(email: email, password: password);
@@ -46,6 +54,8 @@ class AuthViewModel extends ChangeNotifier {
           email: email,
           password: password,
         );
+        _verificationEmailSent = true;
+        _isLogin = true;
       }
     });
   }
