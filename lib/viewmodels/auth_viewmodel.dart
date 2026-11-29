@@ -18,8 +18,7 @@ class AuthViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  /// true cuando el último registro terminó enviando el correo de
-  /// confirmación (la pantalla muestra el aviso en vez de entrar a la app).
+  /// true si el último registro envió el correo de confirmación.
   bool get verificationEmailSent => _verificationEmailSent;
 
   void toggleAuthMode(bool isLoginMode) {
@@ -35,10 +34,25 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Formato de correo: algo@dominio.algo, de cualquier proveedor.
+  static final RegExp _emailRegExp = RegExp(r'^[\w.+-]+@[\w-]+(\.[\w-]+)+$');
+
+  /// Al registrarse exige formato válido; al entrar basta con que tenga @.
+  String? validateEmail(String? value) {
+    final email = (value ?? '').trim().toLowerCase();
+    if (email.isEmpty) return 'Ingresa tu correo';
+    if (_isLogin) {
+      return email.contains('@') ? null : 'Correo no válido';
+    }
+    if (!_emailRegExp.hasMatch(email)) {
+      return 'Escribe un correo válido (ejemplo: nombre@correo.com)';
+    }
+    return null;
+  }
+
   // Autenticación con Firebase Auth (retorna true si tuvo éxito).
   // Si hay error, queda disponible en [errorMessage].
-  // En el registro no se entra a la app: se envía el correo de confirmación
-  // y se vuelve a la pestaña "Iniciar sesión".
+  // En el registro no entra a la app: envía el correo y vuelve al login.
   Future<bool> authenticate({
     required String email,
     required String password,

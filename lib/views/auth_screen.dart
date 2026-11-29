@@ -266,11 +266,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 controller: _emailController,
                                 hintText: 'tu@email.com',
                                 keyboardType: TextInputType.emailAddress,
-                                validator: (val) {
-                                  if (val == null || val.trim().isEmpty) return 'Ingresa tu correo';
-                                  if (!val.contains('@') || !val.contains('.')) return 'Correo no válido';
-                                  return null;
-                                },
+                                validator: viewModel.validateEmail,
                               ),
                               const SizedBox(height: 16),
 

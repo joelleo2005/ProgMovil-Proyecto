@@ -14,9 +14,7 @@ class AuthRepository {
   final FirebaseAuth _auth;
   final UserRepository _userRepository;
 
-  /// Las cuentas creadas ANTES de esta fecha son las que ya existían cuando
-  /// se agregó la confirmación por correo: siguen entrando sin confirmar.
-  /// Las cuentas nuevas sí deben confirmar su correo.
+  /// Las cuentas creadas antes de esta fecha no confirman su correo.
   static final DateTime verificationStartDate = DateTime(2026, 11, 29, 17, 45);
 
   /// true si la cuenta todavía debe confirmar su correo.
@@ -32,8 +30,7 @@ class AuthRepository {
   User? get currentUser => _auth.currentUser;
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
-  /// Inicio de sesión con correo y contraseña.
-  /// Si la cuenta es nueva y aún no confirmó su correo, no la deja entrar.
+  /// Inicio de sesión. Bloquea a las cuentas nuevas sin correo confirmado.
   Future<User> signIn({required String email, required String password}) async {
     final cred = await _auth.signInWithEmailAndPassword(
       email: email,
@@ -60,11 +57,8 @@ class AuthRepository {
     return user;
   }
 
-  /// Registro con correo y contraseña + creación del perfil en Firestore
-  /// + envío del correo de confirmación.
-  ///
-  /// La sesión se cierra al terminar: el usuario entra recién cuando abre el
-  /// enlace que le llegó. Así se comprueba que el correo existe de verdad.
+  /// Registro + perfil en Firestore + correo de confirmación.
+  /// Cierra la sesión: el usuario entra recién al abrir el enlace.
   Future<User> register({
     required String name,
     required String email,
