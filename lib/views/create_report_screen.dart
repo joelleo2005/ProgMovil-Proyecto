@@ -1,6 +1,6 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lost_paws/repositories/image_picker_repository.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_map/flutter_map.dart';
 
@@ -89,28 +89,6 @@ class _CreateReportViewState extends State<_CreateReportView> {
     if (picked != null) viewModel.setTime(picked);
   }
 
-  Future<void> _pickImage(ImageSource source, CreateReportViewModel viewModel) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final picker = ImagePicker();
-    try {
-      final pickedFile = await picker.pickImage(
-        source: source,
-        maxWidth: 800,
-        maxHeight: 800,
-        imageQuality: 75,
-      );
-      if (pickedFile != null) {
-        final bytes = await pickedFile.readAsBytes();
-        final base64String = 'data:image/jpeg;base64,${base64Encode(bytes)}';
-        viewModel.setCustomImageUrl(base64String);
-      }
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('No se pudo acceder a la imagen: $e')),
-      );
-    }
-  }
-
   void _showImageSourcePicker(BuildContext context, CreateReportViewModel viewModel) {
     showModalBottomSheet(
       context: context,
@@ -139,7 +117,7 @@ class _CreateReportViewState extends State<_CreateReportView> {
                 title: const Text('Tomar foto con la cámara', style: TextStyle(fontWeight: FontWeight.w500)),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _pickImage(ImageSource.camera, viewModel);
+                  imageReport(ImageSource.camera, viewModel);
                 },
               ),
               ListTile(
@@ -147,7 +125,7 @@ class _CreateReportViewState extends State<_CreateReportView> {
                 title: const Text('Elegir de la galería', style: TextStyle(fontWeight: FontWeight.w500)),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _pickImage(ImageSource.gallery, viewModel);
+                  imageReport(ImageSource.gallery, viewModel);
                 },
               ),
               if (viewModel.customImageUrl != null)

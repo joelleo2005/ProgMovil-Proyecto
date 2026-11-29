@@ -2,15 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 
-/// Helper para cargar imágenes de mascotas ya sea desde:
-/// - URL web (Unsplash / Firebase)
-/// - Datos Base64 (fotos tomadas con la cámara o galería)
-/// - Archivo local
+/// Helper para cargar imágenes de mascotas ya sea desde
 class PetImageHelper {
   PetImageHelper._();
 
   /// Retorna un [ImageProvider] adecuado (MemoryImage o NetworkImage)
-  /// para usar en [CircleAvatar.backgroundImage] o [DecorationImage.image].
+  /// para usar en [CircleAvatar.backgroundImage] o [DecorationImage.image]
+
   static ImageProvider getProvider(String imageUrl) {
     if (imageUrl.startsWith('data:image')) {
       try {
@@ -33,7 +31,7 @@ class PetImageHelper {
     );
   }
 
-  /// Retorna un widget [Image] capaz de renderizar tanto URLs web como Base64.
+  /// Retorna un widget [Image] capaz de renderizar tanto URLs web como Base64 del firebase
   static Widget buildImage(
     String imageUrl, {
     double? width,

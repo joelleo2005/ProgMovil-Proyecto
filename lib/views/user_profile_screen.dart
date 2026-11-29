@@ -1,9 +1,9 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../utils/pet_image_helper.dart';
 import '../viewmodels/user_profile_viewmodel.dart';
 import 'help_center_screen.dart';
+import '../repositories/image_picker_repository.dart';
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -37,31 +37,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   void _onViewModelChanged() {
     if (mounted) setState(() {});
-  }
-
-  Future<void> _pickAvatarImage(
-    ImageSource source,
-    void Function(String newAvatar) onAvatarPicked,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final picker = ImagePicker();
-    try {
-      final picked = await picker.pickImage(
-        source: source,
-        maxWidth: 600,
-        maxHeight: 600,
-        imageQuality: 75,
-      );
-      if (picked != null) {
-        final bytes = await picked.readAsBytes();
-        final base64String = 'data:image/jpeg;base64,${base64Encode(bytes)}';
-        onAvatarPicked(base64String);
-      }
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('No se pudo cargar la imagen: $e')),
-      );
-    }
   }
 
   // Modal deslizable con el formulario
@@ -157,7 +132,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               children: [
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    onPressed: () => _pickAvatarImage(
+                                    onPressed: () => imageAvatar(
                                       ImageSource.camera,
                                       (newAvatar) => setModalState(() => selectedAvatar = newAvatar),
                                     ),
@@ -176,7 +151,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    onPressed: () => _pickAvatarImage(
+                                    onPressed: () => imageAvatar(
                                       ImageSource.gallery,
                                       (newAvatar) => setModalState(() => selectedAvatar = newAvatar),
                                     ),
