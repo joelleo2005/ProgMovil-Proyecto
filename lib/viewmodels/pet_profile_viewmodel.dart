@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/pet_report_model.dart';
 import '../repositories/pet_report_repository.dart';
 import '../utils/contact_helper.dart';
+
+import 'dart:io';
+import 'package:android_intent_plus/android_intent.dart';
 
 class PetProfileViewModel extends ChangeNotifier {
   /// [report] viene de Firestore. Si es null se muestran los datos de ejemplo.
@@ -112,32 +117,92 @@ class PetProfileViewModel extends ChangeNotifier {
     return 'hace ${diff.inDays} días';
   }
 
-  void shareViaGmail(BuildContext context) {
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Abriendo Gmail...')),
-    );
+  String get _shareSubject => 'Mascota perdida en LostPaws: $name';
+
+  String _buildShareText() {
+    final lat = position.latitude;
+    final lng = position.longitude;
+    return '¡Ayúdame a encontrar a $name en LostPaws!\n'
+        'Última ubicación: $lastLocation\n'
+        'Ver en mapa: https://maps.google.com/?q=$lat,$lng';
   }
 
-  void shareViaEmail(BuildContext context) {
+  Future<void> _launchShareUri(
+      BuildContext context,
+      Uri uri,
+      String appName,
+      ) async {
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Abriendo aplicación de correo...')),
-    );
+
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        messenger.showSnackBar(
+          SnackBar(content: Text('No se encontró $appName en este dispositivo.')),
+        );
+      }
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('No se pudo abrir $appName.')),
+      );
+    }
   }
 
-  void shareViaSMS(BuildContext context) {
+  Future<void> shareViaGmail(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Abriendo mensajes SMS...')),
-    );
+
+    if (Platform.isAndroid) {
+      try {
+        final intent = AndroidIntent(
+          action: 'android.intent.action.SENDTO',
+          data: 'mailto:',
+          package: 'com.google.android.gm',
+          arguments: <String, dynamic>{
+            'android.intent.extra.SUBJECT': _shareSubject,
+            'android.intent.extra.TEXT': _buildShareText(),
+          },
+        );
+        await intent.launch();
+        return;
+      } catch (_) {
+        // Si Gmail no está instalado, cae al respaldo.
+      }
+    }
+
+    // Respaldo (iOS o Android)
+    final subject = Uri.encodeComponent(_shareSubject);
+    final body = Uri.encodeComponent(_buildShareText());
+    final uri = Uri.parse('mailto:?subject=$subject&body=$body');
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('No se encontró Gmail en este dispositivo.')),
+      );
+    }
   }
 
-  void shareViaWhatsApp(BuildContext context) {
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Abriendo WhatsApp...')),
-    );
+  Future<void> shareViaEmail(BuildContext context) async {
+    final subject = Uri.encodeComponent(_shareSubject);
+    final body = Uri.encodeComponent(_buildShareText());
+    final uri = Uri.parse('mailto:?subject=$subject&body=$body');
+    await _launchShareUri(context, uri, 'la aplicación de correo');
+  }
+
+  Future<void> shareViaSMS(BuildContext context) async {
+    final body = Uri.encodeComponent(_buildShareText());
+    final uri = Uri.parse('sms:?body=$body');
+    await _launchShareUri(context, uri, 'Mensajes SMS');
+  }
+
+  Future<void> shareViaWhatsApp(BuildContext context) async {
+    final encodedText = Uri.encodeComponent(_buildShareText());
+    final uri = Uri.parse('https://wa.me/?text=$encodedText');
+    await _launchShareUri(context, uri, 'WhatsApp');
   }
 
   void onBackPressed(BuildContext context) {
@@ -184,5 +249,10 @@ class PetProfileViewModel extends ChangeNotifier {
         SnackBar(content: Text('No se pudo actualizar el reporte: $e')),
       );
     }
+  }
+
+  Future<void> shareViaSystem(BuildContext context) async {
+    Navigator.pop(context);
+    await Share.share(_buildShareText(), subject: _shareSubject);
   }
 }

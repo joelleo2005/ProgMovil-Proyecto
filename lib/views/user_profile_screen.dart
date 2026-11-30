@@ -568,7 +568,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             _buildListTile(
               icon: Icons.person_outline,
               title: 'Datos personales',
-              subtitle: _viewModel.phone,
+              subtitle: _viewModel.phone.trim().isEmpty ? null : _viewModel.phone,
               onTap: () => _showEditProfileModal(context),
             ),
             const Divider(height: 1, indent: 56, endIndent: 16),
@@ -628,17 +628,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget _buildLogoutButton() {
     return SizedBox(
       width: double.infinity,
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFE57373)),
+      child: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFFD32F2F),
+          foregroundColor: Colors.white,
+          elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
-        icon: const Icon(Icons.logout, color: Color(0xFFD32F2F), size: 18),
+        icon: const Icon(Icons.logout, color: Colors.white, size: 18),
         label: const Text(
           'Cerrar sesión',
           style: TextStyle(
-            color: Color(0xFFD32F2F),
+            color: Colors.white,
             fontWeight: FontWeight.bold,
             fontSize: 14,
           ),

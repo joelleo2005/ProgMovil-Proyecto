@@ -322,6 +322,13 @@ class _PetProfileViewState extends State<PetProfileView> {
                 // Opción 1: Aplicación de llamadas (teclado con número prellenado, sin llamar)
                 _buildContactOptionTile(
                   icon: Icons.dialpad_outlined,
+                  customLeading: Image.asset(
+                    'assets/icons/phone.png',
+                    width: 26,
+                    height: 26,
+                    fit: BoxFit.contain,
+                    color: Colors.brown,
+                  ),
                   iconColor: actionBrown,
                   iconBgColor: actionBrown.withValues(alpha: 0.12),
                   title: 'Aplicación de teléfono',
@@ -342,7 +349,14 @@ class _PetProfileViewState extends State<PetProfileView> {
                 const SizedBox(height: 12),
                 // Opción 2: WhatsApp (abre nuevo chat si está instalado)
                 _buildContactOptionTile(
-                  icon: Icons.chat_bubble_outline,
+                  icon: Icons.chat_bubble_outline, // Respaldo por si falla la imagen
+                  customLeading: Image.asset(
+                    'assets/icons/whatsapp_black.png',
+                    width: 22,
+                    height: 22,
+                    fit: BoxFit.contain,
+                    color: isWhatsAppInstalled ? const Color(0xFF25D366) : Colors.grey,
+                  ),
                   iconColor: isWhatsAppInstalled ? const Color(0xFF25D366) : Colors.grey,
                   iconBgColor: isWhatsAppInstalled
                       ? const Color(0xFF25D366).withValues(alpha: 0.12)
@@ -383,6 +397,7 @@ class _PetProfileViewState extends State<PetProfileView> {
 
   Widget _buildContactOptionTile({
     required IconData icon,
+    Widget? customLeading,
     required Color iconColor,
     required Color iconBgColor,
     required String title,
@@ -411,7 +426,7 @@ class _PetProfileViewState extends State<PetProfileView> {
                 color: iconBgColor,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: iconColor, size: 22),
+              child: customLeading ?? Icon(icon, color: iconColor, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -568,6 +583,16 @@ class _PetProfileViewState extends State<PetProfileView> {
                 leading: Image.asset('assets/icons/whatsapp.png', height: 21, width: 21, fit: BoxFit.contain),
                 title: const Text('WhatsApp', style: TextStyle(fontWeight: FontWeight.w500)),
                 onTap: () => _viewModel.shareViaWhatsApp(context),
+              ),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 17),
+                horizontalTitleGap: 13.0,
+                leading: const Icon(Icons.share_outlined, size: 24, color: Colors.black87),
+                title: const Text(
+                  'Compartir en otras apps',
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
+                onTap: () => _viewModel.shareViaSystem(context),
               ),
             ],
           ),
